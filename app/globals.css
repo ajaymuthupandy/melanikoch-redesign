@@ -1,26 +1,148 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Desktop screens with little height (1366x768 laptops, 1536x864 at 125% zoom, ...) */
+@custom-variant short {
+  @media (min-width: 64rem) and (max-height: 880px) {
+    @slot;
   }
 }
 
+/* Colours and type sampled from the original melanikoch.com theme */
+@theme {
+  /* 5% darker than the sampled #207e76 so small teal text passes WCAG AA (4.6:1) on the tint background */
+  --color-teal: #1e7870;
+  --color-teal-dark: #17605a;
+  --color-wine: rgb(89 38 42 / 0.81);
+  --color-wine-solid: #7a4a4d;
+  --color-ink: rgb(0 0 0 / 0.92);
+  --color-heading: #2f2323;
+  --color-muted: #5c5c5c;
+  --color-tint: #f5efea;
+  --color-cream: #faf6f1;
+  --color-sand: #ede2db;
+  --color-line: #e3d9d1;
+  --color-btn: rgb(38 38 38 / 0.8);
+  --color-footer: #1f1f1f;
+
+  --font-display: var(--font-playfair), "Playfair Display", Georgia, serif;
+  --font-accent: var(--font-raleway), "Raleway", "Helvetica Neue", Arial, sans-serif;
+  /* proxima-nova + aktiv-grotesk-thin come from the Adobe Fonts kit (NEXT_PUBLIC_TYPEKIT_ID) */
+  --font-label: "proxima-nova", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: "aktiv-grotesk-thin", "aktiv-grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  /* One menu section = one screen (viewport minus the 80px header) */
+  --section-h: calc(100svh - 5rem);
+  /* Measured at runtime by FooterHeight; the last section + footer together fill one screen */
+  --footer-h: 14rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-weight: 200;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* Uppercase tracked label style used across the original site */
+  .label {
+    font-family: var(--font-label);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.75rem;
+    background: var(--color-btn);
+    color: #fff;
+    font-family: var(--font-label);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease;
+  }
+  .btn:hover {
+    background: var(--color-teal);
+  }
+  .btn-light {
+    background: #fff;
+    color: var(--color-heading);
+  }
+  .btn-light:hover {
+    background: var(--color-sand);
+  }
+  /* Secondary button on photos: translucent white with a hairline border */
+  .btn-outline {
+    background: rgb(255 255 255 / 0.6);
+    color: var(--color-heading);
+    border: 1px solid rgb(47 35 35 / 0.25);
+    backdrop-filter: blur(4px);
+  }
+  .btn-outline:hover {
+    background: var(--color-sand);
+  }
+
+  /* Invisible 44px-tall hit area around small text links, without changing how they look */
+  .hit {
+    position: relative;
+  }
+  .hit::after {
+    content: "";
+    position: absolute;
+    inset: -15px -6px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-heading);
+    color: #fff;
+    font-family: var(--font-label);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+/* Visible, consistent keyboard focus; light ring on dark/coloured backgrounds */
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 4px;
+}
+footer :focus-visible,
+.bg-teal :focus-visible,
+.bg-wine-solid :focus-visible {
+  outline-color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }
